@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>微信小程序跳转链接生成器</title>
+    <link href="https://cdn.bootcdn.net/ajax/libs/twitter-bootstrap/5.3.2/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        .main-card {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+        .nav-pills .nav-link {
+            border-radius: 8px;
+            color: #666;
+        }
+        .nav-pills .nav-link.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .btn-generate {
+            background: linear-gradient(135deg, #07c160 0%, #06ad56 100%);
+            border: none;
+            padding: 12px 30px;
+        }
+        .btn-generate:hover {
+            background: linear-gradient(135deg, #06ad56 0%, #059648 100%);
+        }
+        .result-box {
+            background: #f8f9fa;
+            border-radius: 8px;
+            word-break: break-all;
+        }
+        .copy-btn { min-width: 80px; }
+        .header-icon {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #07c160 0%, #06ad56 100%);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 15px;
+        }
+        .header-icon svg {
+            width: 32px;
+            height: 32px;
+            fill: white;
+        }
+        .badge-permanent {
+            background: linear-gradient(135deg, #FF6B6B, #FFE66D);
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+    <div class="container py-4 py-md-5">
+        <div class="row justify-content-center">
+            <div class="col-12 col-lg-8 col-xl-6">
+                <div class="main-card p-4 p-md-5">
+                    <!-- Header -->
+                    <div class="text-center mb-4">
+                        <div class="header-icon">
+                            <svg viewBox="0 0 24 24"><path d="M8.691 2.188C3.891 2.188 0 5.476 0 9.53c0 2.212 1.17 4.203 3.002 5.55a.59.59 0 01.213.665l-.39 1.48c-.019.07-.048.141-.048.213 0 .163.13.295.29.295a.326.326 0 00.167-.054l1.903-1.114a.864.864 0 01.717-.098 10.16 10.16 0 002.837.403c.276 0 .543-.027.811-.05-.857-2.578.157-4.972 1.932-6.446 1.703-1.415 3.882-1.98 5.853-1.838-.576-3.583-4.196-6.348-8.596-6.348zM5.785 5.991c.642 0 1.162.529 1.162 1.18a1.17 1.17 0 01-1.162 1.178A1.17 1.17 0 014.623 7.17c0-.651.52-1.18 1.162-1.18zm5.813 0c.642 0 1.162.529 1.162 1.18a1.17 1.17 0 01-1.162 1.178 1.17 1.17 0 01-1.162-1.178c0-.651.52-1.18 1.162-1.18zm5.34 2.867c-1.797-.052-3.746.512-5.28 1.786-1.72 1.428-2.687 3.72-1.78 6.22.942 2.453 3.666 4.229 6.884 4.229.826 0 1.622-.12 2.361-.336a.722.722 0 01.598.082l1.584.926a.272.272 0 00.14.045c.134 0 .24-.111.24-.247 0-.06-.023-.12-.038-.177l-.327-1.233a.582.582 0 01-.023-.156.49.49 0 01.201-.398C23.024 18.48 24 16.82 24 14.98c0-3.21-2.931-5.837-6.656-6.088V8.89c-.135-.01-.269-.03-.407-.03zm-2.53 3.274c.535 0 .969.44.969.982a.976.976 0 01-.969.983.976.976 0 01-.969-.983c0-.542.434-.982.97-.982zm4.844 0c.535 0 .969.44.969.982a.976.976 0 01-.969.983.976.976 0 01-.969-.983c0-.542.434-.982.969-.982z"/></svg>
+                        </div>
+                        <h4 class="fw-bold">微信小程序跳转链接生成器</h4>
+                        <p class="text-muted small mb-0">生成 URL Scheme / URL Link / 永久链接</p>
+                    </div>
+
+                    <!-- Tabs -->
+                    <ul class="nav nav-pills nav-fill mb-4" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active" data-bs-toggle="pill" data-bs-target="#permanent-tab" type="button">
+                                永久链接 <span class="badge badge-permanent">推荐</span>
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" data-bs-toggle="pill" data-bs-target="#scheme-tab" type="button">URL Scheme</button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" data-bs-toggle="pill" data-bs-target="#urllink-tab" type="button">URL Link</button>
+                        </li>
+                    </ul>
+
+                    <!-- Tab Content -->
+                    <div class="tab-content">
+                        <!-- 永久链接 Tab -->
+                        <div class="tab-pane fade show active" id="permanent-tab" role="tabpanel">
+                            <div class="alert alert-success small">
+                                <strong>永久有效！</strong> 链接存储在服务器，访问时动态生成微信跳转链接。
+                                <br>PC微信显示二维码，手机微信显示"打开小程序"按钮。
+                            </div>
+                            <form id="permanentForm">
+                                <div class="mb-3">
+                                    <label class="form-label">AppID <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control" name="appid" placeholder="wx1234567890abcdef" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">小程序名称</label>
+                                    <input type="text" class="form-control" name="title" placeholder="用于页面显示，如：我的小程序">
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">页面路径</label>
+                                    <input type="text" class="form-control" name="path" value="pages/index/index" placeholder="pages/index/index">
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">页面参数</label>
+                                    <input type="text" class="form-control" name="query" placeholder="id=123&name=test">
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">版本类型</label>
+                                    <select class="form-select" name="env_version">
+                                        <option value="release">正式版</option>
+                                        <option value="trial">体验版</option>
+                                        <option value="develop">开发版</option>
+                                    </select>
+                                </div>
+                                <button type="submit" class="btn btn-generate btn-success w-100">生成永久链接</button>
+                            </form>
+                            <div id="permanentResult" class="mt-4 d-none">
+                                <label class="form-label fw-bold">生成结果 <span class="badge bg-success">永久有效</span></label>
+                                <div class="result-box p-3">
+                                    <div id="permanentLink" class="mb-2 text-primary"></div>
+                                    <div class="d-flex gap-2 flex-wrap">
+                                        <button class="btn btn-primary btn-sm copy-btn" onclick="copyFullUrl('permanentLink')">复制链接</button>
+                                        <a id="permanentOpen" href="#" class="btn btn-outline-success btn-sm" target="_blank">预览效果</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- URL Scheme Tab -->
+                        <div class="tab-pane fade" id="scheme-tab" role="tabpanel">
+                            <div class="alert alert-warning small">
+                                <strong>注意：</strong> 微信官方限制，最长有效期 30 天。
+                            </div>
+                            <form id="schemeForm">
+                                <div class="mb-3">
+                                    <label class="form-label">AppID <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control" name="appid" placeholder="wx1234567890abcdef" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">页面路径</label>
+                                    <input type="text" class="form-control" name="path" value="pages/index/index" placeholder="pages/index/index">
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">页面参数</label>
+                                    <input type="text" class="form-control" name="query" placeholder="id=123&name=test">
+                                </div>
+                                <div class="row">
+                                    <div class="col-6 mb-3">
+                                        <label class="form-label">版本类型</label>
+                                        <select class="form-select" name="env_version">
+                                            <option value="release">正式版</option>
+                                            <option value="trial">体验版</option>
+                                            <option value="develop">开发版</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-6 mb-3">
+                                        <label class="form-label">有效天数</label>
+                                        <input type="number" class="form-control" name="expire_days" value="30" min="1" max="30">
+                                    </div>
+                                </div>
+                                <button type="submit" class="btn btn-generate btn-success w-100">生成 URL Scheme</button>
+                            </form>
+                            <div id="schemeResult" class="mt-4 d-none">
+                                <label class="form-label fw-bold">生成结果</label>
+                                <div class="result-box p-3">
+                                    <div id="schemeLink" class="mb-2"></div>
+                                    <div class="d-flex gap-2 flex-wrap">
+                                        <button class="btn btn-primary btn-sm copy-btn" onclick="copyText('schemeLink')">复制</button>
+                                        <a id="schemeOpen" href="#" class="btn btn-outline-success btn-sm" target="_blank">打开链接</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- URL Link Tab -->
+                        <div class="tab-pane fade" id="urllink-tab" role="tabpanel">
+                            <div class="alert alert-warning small">
+                                <strong>注意：</strong> 微信官方限制，最长有效期 30 天。
+                            </div>
+                            <form id="urllinkForm">
+                                <div class="mb-3">
+                                    <label class="form-label">AppID <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control" name="appid" placeholder="wx1234567890abcdef" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">页面路径</label>
+                                    <input type="text" class="form-control" name="path" value="pages/index/index" placeholder="pages/index/index">
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">页面参数</label>
+                                    <input type="text" class="form-control" name="query" placeholder="id=123&name=test">
+                                </div>
+                                <div class="row">
+                                    <div class="col-6 mb-3">
+                                        <label class="form-label">版本类型</label>
+                                        <select class="form-select" name="env_version">
+                                            <option value="release">正式版</option>
+                                            <option value="trial">体验版</option>
+                                            <option value="develop">开发版</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-6 mb-3">
+                                        <label class="form-label">有效天数</label>
+                                        <input type="number" class="form-control" name="expire_days" value="30" min="1" max="30">
+                                    </div>
+                                </div>
+                                <button type="submit" class="btn btn-generate btn-success w-100">生成 URL Link</button>
+                            </form>
+                            <div id="urllinkResult" class="mt-4 d-none">
+                                <label class="form-label fw-bold">生成结果</label>
+                                <div class="result-box p-3">
+                                    <div id="urllinkLink" class="mb-2"></div>
+                                    <div class="d-flex gap-2 flex-wrap">
+                                        <button class="btn btn-primary btn-sm copy-btn" onclick="copyText('urllinkLink')">复制</button>
+                                        <a id="urllinkOpen" href="#" class="btn btn-outline-success btn-sm" target="_blank">打开链接</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <p class="text-center text-white-50 small mt-4 mb-0">
+                    提示：生成的链接需要在微信中打开才能跳转小程序
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast-container position-fixed bottom-0 end-0 p-3">
+        <div id="toast" class="toast" role="alert">
+            <div class="toast-body d-flex align-items-center">
+                <span id="toastMsg"></span>
+                <button type="button" class="btn-close ms-auto" data-bs-dismiss="toast"></button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.bootcdn.net/ajax/libs/twitter-bootstrap/5.3.2/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const toast = new bootstrap.Toast(document.getElementById('toast'));
+
+        function showToast(msg, isError = false) {
+            const toastEl = document.getElementById('toast');
+            toastEl.classList.remove('text-bg-success', 'text-bg-danger');
+            toastEl.classList.add(isError ? 'text-bg-danger' : 'text-bg-success');
+            document.getElementById('toastMsg').textContent = msg;
+            toast.show();
+        }
+
+        function copyText(elementId) {
+            const text = document.getElementById(elementId).textContent;
+            navigator.clipboard.writeText(text).then(() => {
+                showToast('已复制到剪贴板');
+            }).catch(() => {
+                showToast('复制失败', true);
+            });
+        }
+
+        function copyFullUrl(elementId) {
+            const path = document.getElementById(elementId).textContent;
+            const fullUrl = window.location.origin + path;
+            navigator.clipboard.writeText(fullUrl).then(() => {
+                showToast('已复制完整链接');
+            }).catch(() => {
+                showToast('复制失败', true);
+            });
+        }
+
+        function getFormData(form) {
+            const formData = new FormData(form);
+            const data = {};
+            formData.forEach((value, key) => {
+                if (key === 'expire_days') {
+                    data[key] = parseInt(value);
+                } else {
+                    data[key] = value;
+                }
+            });
+            return data;
+        }
+
+        // 永久链接表单
+        document.getElementById('permanentForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = e.target.querySelector('button[type="submit"]');
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>生成中...';
+
+            try {
+                const resp = await fetch('/api/permanent', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(getFormData(e.target))
+                });
+                const data = await resp.json();
+
+                if (data.success) {
+                    document.getElementById('permanentLink').textContent = data.link;
+                    document.getElementById('permanentOpen').href = data.link;
+                    document.getElementById('permanentResult').classList.remove('d-none');
+                    showToast('生成成功');
+                } else {
+                    showToast(data.error || '生成失败', true);
+                }
+            } catch (err) {
+                showToast('请求失败: ' + err.message, true);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '生成永久链接';
+            }
+        });
+
+        // URL Scheme 表单
+        document.getElementById('schemeForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = e.target.querySelector('button[type="submit"]');
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>生成中...';
+
+            try {
+                const resp = await fetch('/api/scheme', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(getFormData(e.target))
+                });
+                const data = await resp.json();
+
+                if (data.success) {
+                    document.getElementById('schemeLink').textContent = data.link;
+                    document.getElementById('schemeOpen').href = data.link;
+                    document.getElementById('schemeResult').classList.remove('d-none');
+                    showToast('生成成功');
+                } else {
+                    showToast(data.error || '生成失败', true);
+                }
+            } catch (err) {
+                showToast('请求失败: ' + err.message, true);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '生成 URL Scheme';
+            }
+        });
+
+        // URL Link 表单
+        document.getElementById('urllinkForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = e.target.querySelector('button[type="submit"]');
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>生成中...';
+
+            try {
+                const resp = await fetch('/api/urllink', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(getFormData(e.target))
+                });
+                const data = await resp.json();
+
+                if (data.success) {
+                    document.getElementById('urllinkLink').textContent = data.link;
+                    document.getElementById('urllinkOpen').href = data.link;
+                    document.getElementById('urllinkResult').classList.remove('d-none');
+                    showToast('生成成功');
+                } else {
+                    showToast(data.error || '生成失败', true);
+                }
+            } catch (err) {
+                showToast('请求失败: ' + err.message, true);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '生成 URL Link';
+            }
+        });
+    </script>
+</body>
+</html>

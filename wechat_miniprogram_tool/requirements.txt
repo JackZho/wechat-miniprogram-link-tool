@@ -1,0 +1,5 @@
+requests==2.31.0
+qrcode==7.4.2
+Pillow==10.2.0
+PyQt5==5.15.10
+pyinstaller==6.3.0
